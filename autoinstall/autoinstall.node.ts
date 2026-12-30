@@ -4,11 +4,7 @@ namespace $ {
 	const localRequire = mod.createRequire(path.join(process.cwd(), 'package.json'))
 
 	export function $node_autoinstall(this: typeof $, name: string) {
-		try {
-			localRequire.resolve( name )
-		} catch {
-			this.$node_autoinstall_npm({ name, lock: true })
-		}
+		this.$node_autoinstall_npm({ name, lock: true, try_requre: true })
 	}
 
 	export function $node_autoinstall_npm(this: typeof $,
@@ -17,8 +13,10 @@ namespace $ {
 			dir = '.',
 			save,
 			prefixed = false,
-			lock = false
+			lock = false,
+			try_requre = false
 		}: {
+			try_requre?: boolean
 			name: string
 			dir?: string
 			lock?: boolean
@@ -26,6 +24,13 @@ namespace $ {
 			prefixed?: boolean
 		}
 	) {
+		if( try_requre ) {
+			try {
+				localRequire.resolve( name )
+				return
+			} catch {}
+		}
+
 		const prefix = ['npm', 'install', ... lock ? [] : '--no-package-lock',  ... prefixed ? [ '--prefix', dir ] : [] ]
 		const command = [... prefix, ...save ? [save === 'dev' ? '--save-dev' : '--save'] : ['--omit-dev'], name ]
 
