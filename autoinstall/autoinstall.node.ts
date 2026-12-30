@@ -36,10 +36,10 @@ namespace $ {
 
 		const types_command = [...prefix, ...save ? ['--save-dev'] : ['--omit-dev'], '@types/' + name ]
 
-		this.$mol_file.unwatched( () => this.$mol_run.spawn({ command, dir }), dir )
+		this.$mol_run.spawn({ command, dir })
 
 		try {
-			this.$mol_file.unwatched( () => this.$mol_run.spawn({ command: types_command, dir }), dir )
+			this.$mol_run.spawn({ command: types_command, dir })
 		} catch (e) {
 			if( this.$mol_promise_like( e ) ) this.$mol_fail_hidden( e )
 			this.$mol_fail_log(e)
